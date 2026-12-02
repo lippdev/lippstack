@@ -51,6 +51,14 @@ for (const name of ['prototype', 'review-animations', 'unslop-ui']) {
   });
   if (!/^description: .*only runs when explicitly/im.test(text)) throw new Error(`Missing explicit invocation description in ${file}`);
   fs.writeFileSync(file, text);
+
+  const openaiFile = path.join(dest, name, 'agents', 'openai.yaml');
+  if (fs.existsSync(openaiFile)) {
+    let yaml = fs.readFileSync(openaiFile, 'utf8');
+    yaml = yaml.replace(/^(\s*allow_implicit_invocation:\s*)true\b/m, '$1false');
+    if (!/^\s*allow_implicit_invocation:\s*false\b/m.test(yaml)) throw new Error(`Missing allow_implicit_invocation: false in ${openaiFile}`);
+    fs.writeFileSync(openaiFile, yaml);
+  }
 }
 for (const name of ['animate', 'gestures']) {
   const file = path.join(dest, name, 'SKILL.md');
