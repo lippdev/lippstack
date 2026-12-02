@@ -77,6 +77,12 @@ for (const f of skills) {
     const msg = `${where}: disable-model-invocation is Claude-only; say in the description that it runs only when explicitly asked`
     ;(where.startsWith(VENDORED) ? warnings : errors).push(msg)
   }
+  if (fm['disable-model-invocation'] === 'true') {
+    const openaiYaml = join(dirname(f), 'agents/openai.yaml')
+    if (existsSync(openaiYaml) && /^\s*allow_implicit_invocation:\s*true\b/m.test(readFileSync(openaiYaml, 'utf8'))) {
+      errors.push(`${rel(openaiYaml)}: allow_implicit_invocation must be false when SKILL.md sets disable-model-invocation: true`)
+    }
+  }
 }
 
 // 4. Every local plugin is installed by both setup scripts and the README's manual steps.

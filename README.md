@@ -252,7 +252,7 @@ It fits the workflow beside step 10: use it for the video that goes with a relea
 | "Make this sheet feel like iOS" | `apple-design`: springs, gestures, interruptible transitions, materials, reduced motion |
 | "Animate this dropdown" | `animate`: decides whether it should move, then easing, duration and origin |
 | "Stagger this list" / "the hero entrance feels robotic" | `choreograph`: order, overlap and what stays still across the group |
-| "Make this card swipe to dismiss" | `gestures`: follows the finger 1:1, velocity-aware release, interruptible; Vaul for drawers |
+| "Make this card swipe to dismiss" | `gestures`: follows the finger 1:1, velocity-aware release, interruptible; Base UI Drawer for drawers |
 | "The app feels slow, too much animation" | `remove-animations`: deletes motion the interface doesn't need. Only subtracts |
 | "Review the animations here" | `review-animations`: a strict review of the motion code |
 | "This animation is janky" | `animation-performance`: finds what costs the frame (layout properties, React re-renders, blur, `will-change`) and swaps it for a cheaper path |

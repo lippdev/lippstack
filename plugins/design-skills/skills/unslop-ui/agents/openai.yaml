@@ -4,4 +4,4 @@ interface:
   default_prompt: "Run $unslop-ui on the changed UI files to cut AI copy and decorative chrome."
 
 policy:
-  allow_implicit_invocation: true
+  allow_implicit_invocation: false
