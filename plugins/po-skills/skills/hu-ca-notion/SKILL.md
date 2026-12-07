@@ -19,7 +19,7 @@ Esta skill **não faz nada por conta própria**. Nem arquivo, nem planilha, nem 
 2. Nome das fases (`V0`/`V1` ou `Fase 1`/`Fase 2`…) e qual opção do campo Fase usar.
 3. Prefixo do título das tasks (produto e fase) e se o produto usa códigos (B-xx, M-xx).
 4. Natureza em caso de dúvida (Bug, Ajuste ou Melhoria): dê a sua leitura e peça confirmação.
-5. Prioridade, Responsável e Status: ficam vazios, a menos que o PO diga o valor.
+5. Prioridade e Responsável: ficam vazios, a menos que o PO diga o valor. Status: o template já define o inicial (ex.: Aguardando Dev), e a skill não o muda depois sem pedido.
 6. Corpo da task: se as tasks existentes do produto usam outro modelo que o do template, mostre e pergunte qual seguir.
 
 Se faltar uma dessas respostas, pare e pergunte. Não preencha com um padrão "provável".
