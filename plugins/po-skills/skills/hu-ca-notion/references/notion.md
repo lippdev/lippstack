@@ -79,7 +79,7 @@ Os templates já preenchem Natureza, Disciplina, Planejamento da Tarefa e Status
 | 📈 Melhoria | 📋 Gestão / PO | Não Planejada | Aguardando Dev |
 
 **Campos que o PO preenche:**
-- **Nome:** `[Produto Fase] Título` (o título diz o problema ou a mudança).
+- **Nome:** `[Produto Fase] Natureza · Título` (o título diz o problema ou a mudança).
 - **Descrição:** uma ou duas frases, com a data e a origem ("Testes do PO em dev (19/11/2026), item 12. …").
 - **Origem:** PO.
 - **Ambiente:** onde foi visto, Dev ou Produção.
@@ -88,7 +88,7 @@ Os templates já preenchem Natureza, Disciplina, Planejamento da Tarefa e Status
 
 **Corpo:** as seções do template oficial, com os mesmos títulos (sem variar para "O que acontece", "O que esperamos"…), mais estas regras tiradas das melhores tasks (análise de 88 tasks, 07/12/2026):
 - **"O que era esperado" / "Para" cita o CA e a data:** "(PO, 19/11/2026; CA-59)". Sem CA, cite a HU pelo nome.
-- **Regra de negócio mudou?** Então não é Ajuste. Ou é Melhoria, ou o Ajuste traz o bloco de regra nova (modelo das DEL-227 e 254), e o CA muda primeiro no repo:
+- **Regra de negócio mudou?** Então não é Ajuste: é Melhoria, com a decisão do PO. O corpo traz o bloco de regra nova, e o CA muda primeiro no repo:
   `**Regra nova (PO, dd/mm/aaaa):** … · **Hoje:** … · **Continua igual:** … · **Muda:** CA-xx`
 - **Fato separado de hipótese:** em Bug, a causa suspeita vai em "Em aberto: causa suspeita, não confirmada" (modelo da DEL-136).
 - **Números quando houver:** tabela de valores ou de casos (DEL-211, 245).
