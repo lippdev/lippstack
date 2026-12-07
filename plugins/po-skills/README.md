@@ -8,6 +8,7 @@ Skills for the product side of the work: from idea to spec to plan.
 | `writing-plans` | Turns an approved design into a plan of small tasks, each with files, names and tests, plus Decision Briefs and `shortcut:` debt tags that link to `ponytail-debt`, saved to `docs/plans/`. |
 | `jira-stories` | Writes stories with Gherkin acceptance criteria from an epic, PRD or idea, in the project's own style, and creates them in Jira under the epic once you approve. |
 | `release-notes` | Reads the Jira issues finished in a sprint, version or date range and writes two versions (team and business), then publishes to Confluence once you approve. |
+| `hu-ca-notion` | Writes epics, user stories and acceptance criteria in the PO's format, first in the repo or the product spreadsheet, then takes them to Notion (Epics, Discovery, and Delivery for bugs, adjustments and improvements). Reads and compares first; writes to Notion only after you say yes. Text is in Portuguese. |
 
 `jira-stories` and `release-notes` need the Atlassian connector. They never create or publish anything before you say yes.
 
