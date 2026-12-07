@@ -6,6 +6,24 @@ argument-hint: "[épico, tema, US ou ajuste]"
 
 # HUs, CAs e Notion
 
+## Regra de ouro: a skill sugere, o PO decide
+
+Esta skill **não faz nada por conta própria**. Nem arquivo, nem planilha, nem Notion.
+- Só escreva ou altere algo depois que o PO pedir aquele passo, nesta conversa. "Escreve as HUs" não é "sobe no Notion".
+- Antes de cada escrita, mostre o que vai mudar e espere o "pode".
+- Nunca crie opção de campo, banco, página-modelo, épico, fase ou ID sem pedido.
+- Onde o padrão não está fechado (lista abaixo), **pergunte** ao PO, mostre como o produto já faz (lendo o que existe) e **sugira** 2 ou 3 opções baseadas nisso. O PO escolhe e monta.
+
+**Sempre perguntar, nunca assumir:**
+1. Épicos: quantos, um por fase ou por pilar, nome e formato do corpo.
+2. Nome das fases (`V0`/`V1` ou `Fase 1`/`Fase 2`…) e qual opção do campo Fase usar.
+3. Prefixo do título das tasks (produto e fase) e se o produto usa códigos (B-xx, M-xx).
+4. Natureza em caso de dúvida (Bug, Ajuste ou Melhoria): dê a sua leitura e peça confirmação.
+5. Prioridade, Responsável e Status: ficam vazios, a menos que o PO diga o valor.
+6. Corpo da task: se as tasks existentes do produto usam outro modelo que o do template, mostre e pergunte qual seguir.
+
+Se faltar uma dessas respostas, pare e pergunte. Não preencha com um padrão "provável".
+
 A fonte de verdade é sempre o **repo ou a planilha** do produto. O Notion só recebe o que já está lá, e às vezes serve para consultar o que já existe. Nunca escreva primeiro no Notion e nunca deixe o Notion com algo que o repo não tem.
 
 Ordem de sempre: **Épico → HUs e CAs (Trilha de Discovery) → Trilha de Delivery.**
@@ -15,8 +33,7 @@ Ordem de sempre: **Épico → HUs e CAs (Trilha de Discovery) → Trilha de Deli
 Duas peças: a **planilha de backlog** (itens BKL, fase, prioridade, CAs, riscos, decisões) e a **spec** em Markdown (épicos, US com cenários e o texto dos CAs). Abas, colunas e regras da planilha em [references/planilha.md](references/planilha.md).
 
 ### Épico
-- **Hipótese:** **Se** [o que entregamos], **para** [quem], **então** [resultado observável].
-- **Escopo** (o que entra nesta fase), **Fica fora** (vai para a próxima fase ou para o backlog), **Itens** (ID do backlog · item · fase e prioridade · CAs) e **Como validar** (o que precisa acontecer no teste com cliente, com a data).
+Esta versão da skill **não define o formato do épico nem o nome das fases**. Pergunte ao PO como ele quer, mostre 1 ou 2 épicos já existentes do mesmo produto (repo ou Notion, só leitura) e sugira com base neles.
 
 ### História de usuário
 ```

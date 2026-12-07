@@ -23,8 +23,8 @@ Abas de modelo de um tema (ex.: "CRM — modelo") são opcionais e ficam depois 
 | **Épico** | Épico do produto (agrupamento de negócio) |
 | **Item** | Nome curto, como aparece na tela ou na conversa |
 | **Descrição** | O que o item faz, em 1 a 3 frases |
-| **Fase** | Lista fechada: `V0`, `V1`, `V2`…, `A definir`, `Backlog`, `Fora do escopo` |
-| **Prioridade** | Item com fase (`V0`, `V1`…): MoSCoW (`Must`, `Should`, `Could`). Item em `Backlog` ou `A definir`: `Fora do escopo atual`. Item que não vai ser feito (Fase `Fora do escopo`): `Won't` |
+| **Fase** | Lista fechada, com os nomes que o PO definiu para o produto (pergunte; não assuma `V0`/`V1` nem `Fase 1`/`Fase 2`), mais `A definir`, `Backlog` e `Fora do escopo` |
+| **Prioridade** | Item com fase: MoSCoW (`Must`, `Should`, `Could`). Item em `Backlog` ou `A definir`: `Fora do escopo atual`. Item que não vai ser feito (Fase `Fora do escopo`): `Won't` |
 | **Depende de** | IDs `BKL-xxx` que existem na aba |
 | **Critério de aceite** | `CA-xx, CA-yy`. **Todo item da fase atual tem CA** |
 | **Origem** | `Tipo (dd/mm/aaaa)`: `Reunião (21/10/2026)`, `PO (13/11/2026)`, `Protótipo`, `Documentação`, `Painel atual`, `Chamado (30/11/2026)`. Sem primeiro nome solto ("Filipe") |
@@ -42,6 +42,6 @@ Abas de modelo de um tema (ex.: "CRM — modelo") são opcionais e ficam depois 
 ## Decididas pelo PO (07/12/2026)
 
 - **Status não fica na planilha.** O andamento vive só no Notion (Discovery e Delivery). A planilha diz o que é e em que fase entra; o Notion diz em que pé está.
-- **Fases:** `V0`, `V1`, `V2`… (não "Fase 1", "Fase 2").
+- **Nome das fases:** o PO define em cada produto. A skill pergunta e usa os nomes que a planilha do produto já tem.
 - **A aba Decisões é obrigatória.** Tudo o que ficar em aberto entra nela, com quem decide e o próximo passo; quando fechar, vira "Decidido" com a resposta e a data, e a regra desce para o CA.
 - **Prioridade de quem não entra agora:** `Fora do escopo atual`, não `Won't`. `Won't` fica só para o que não vai ser feito. Quando o item ganhar uma fase, recebe o MoSCoW.
