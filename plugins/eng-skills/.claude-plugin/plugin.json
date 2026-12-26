@@ -1,7 +1,7 @@
 {
   "name": "eng-skills",
-  "version": "0.2.1",
-  "description": "Engineering, QA and delivery skills: investigate (systematic debugging with 3-strike rule), qa (exploratory verification with mandatory regression tests), and ship (pre-flight checks, doc sync, and PR creation).",
+  "version": "0.2.2",
+  "description": "Investigate bugs, test behavior and prepare a pull request when explicitly asked to ship.",
   "author": {
     "name": "lippstack"
   }

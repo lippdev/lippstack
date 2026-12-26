@@ -1,6 +1,6 @@
 ---
 name: release-notes
-description: Write release notes from the Jira issues finished in a sprint, version or date range, in two versions (one for the team, one for the business), and publish them to Confluence after the user approves. Use when the user asks for release notes, a sprint summary, "what did we ship", or a changelog for stakeholders.
+description: Draft team and business release notes from completed Jira issues, a Jira export or a named Jira sprint. Use for a Jira delivery summary or an approved Confluence release page. Skip Git changelogs and pull request summaries. Publishing requires separate approval.
 argument-hint: "[project + sprint, version or dates]"
 ---
 
@@ -8,11 +8,15 @@ argument-hint: "[project + sprint, version or dates]"
 
 Turn finished Jira work into notes people read. Everything in the notes must come from the issues; when an issue does not say why it matters, say less rather than invent it.
 
-Uses an Atlassian/Jira MCP server or connector (Jira search, Confluence pages). If it is not connected, stop and say so.
+Use an Atlassian MCP server or connector for live Jira and Confluence
+access. With an export or a supplied list, draft directly in chat.
+Include only items confirmed as done. Flag unknown status, omit missing
+links and say which source you used. If there is no source, ask for one.
 
 ## 1. Find the work
 
-- Ask for the project and the window when not given: a sprint name, a fix version, or dates.
+- For a supplied list, use the scope the user gave and continue to step 2.
+- For a live search, get the project and the sprint, fix version or dates.
 - Search with `searchJiraIssuesUsingJql`, for example:
   - sprint: `project = KEY AND sprint = "Sprint 42" AND statusCategory = Done`
   - version: `project = KEY AND fixVersion = "1.8.0" AND statusCategory = Done`
@@ -38,7 +42,7 @@ Never invent metrics, customer quotes or impact. If an item's benefit is not in 
 
 ## 4. Review and publish
 
-1. Show both versions in chat with the left-out list and ask for changes.
-2. After an explicit yes, ask where it goes: the Confluence space (`getConfluenceSpaces`) and parent page, or an existing page to update. Suggest the title `Release notes: <project> <sprint or version>`.
+1. Show both versions in chat and list excluded items. Stop here unless the user requests publication and Confluence is available.
+2. Confirm the Confluence space and parent page or the existing page to update. Show the final content and destination and wait for explicit approval.
 3. Create it with `createConfluencePage` (or `updateConfluencePage` for an existing page) using `contentFormat: "markdown"`, with the business version first and the team version under a "Details" heading. Offer to save it as a draft (`status: "draft"`) if the user wants to edit it in Confluence before others see it.
 4. Reply with the page link.

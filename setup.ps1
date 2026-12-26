@@ -1,11 +1,12 @@
 # Installs lippstack on Windows (PowerShell). Run it from the repo folder.
 #
 #   .\setup.ps1                              Claude Code: mods, skills and plugins
+#   .\setup.ps1 -Codex                       Codex: native Lippstack skill plugins
 #   .\setup.ps1 -Agents codex,gemini-cli     also the skills for other agents (npx skills)
 #
 # Agent ids: codex, gemini-cli, kimi-code-cli, opencode, cursor, github-copilot, ...
 # ('*' for every agent the skills CLI knows). Mods are Claude Code only.
-param([string[]]$Agents = @())
+param([string[]]$Agents = @(), [switch]$Codex)
 
 $ErrorActionPreference = "Stop"
 $here = $PSScriptRoot
@@ -16,13 +17,13 @@ $lippPlugins = @(
     "done-ping@lippstack",
     "where-line@lippstack",
     "guardrails@lippstack",
-    "cloud-rain@lippstack",
     "design-skills@lippstack",
     "po-skills@lippstack",
     "eng-skills@lippstack"
 )
+$codexPlugins = @("design-skills@lippstack", "po-skills@lippstack", "eng-skills@lippstack")
 
-# Dean Peters' PM skills (CC BY-NC-SA 4.0): only the ones we use, out of 77.
+# Selected PM skills from Dean Peters' marketplace (CC BY-NC-SA 4.0).
 $pmSkills = @(
     "user-story", "user-story-splitting", "epic-breakdown-advisor", "epic-hypothesis",
     "prd-development", "prioritization-advisor", "roadmap-planning", "discovery-process",
@@ -40,6 +41,21 @@ function Invoke-Native {
 }
 function Invoke-Claude { Invoke-Native claude @args }
 
+if ($Codex) {
+    if ($Agents.Count -gt 0) {
+        throw "Choose either -Codex or -Agents."
+    }
+    if (-not (Get-Command codex -ErrorAction SilentlyContinue)) {
+        throw "-Codex needs the Codex CLI in PATH."
+    }
+    Invoke-Native codex plugin marketplace add "$here"
+    foreach ($plugin in $codexPlugins) {
+        Invoke-Native codex plugin add $plugin
+    }
+    Write-Host "Done! Start a new Codex session to use the plugins."
+    exit 0
+}
+
 function Install-Claude {
     Write-Host "==> Registering lippstack marketplace..." -ForegroundColor Cyan
     Invoke-Claude plugin marketplace add "$here"
@@ -50,8 +66,6 @@ function Install-Claude {
         Invoke-Claude plugin install $plugin
     }
 
-    Write-Host "==> Installing ponytail..." -ForegroundColor Cyan
-    Invoke-Claude plugin install ponytail@lippstack
     Write-Host "==> Installing humanizer..." -ForegroundColor Cyan
     Invoke-Claude plugin install humanizer@lippstack
 
@@ -84,8 +98,6 @@ function Install-Agents {
 
     Write-Host "==> Installing lippstack skills for: $($list -join ', ')" -ForegroundColor Cyan
     Invoke-Native npx -y skills add "$here" -g @flags --skill "*" -y
-    Write-Host "==> Installing ponytail for: $($list -join ', ')" -ForegroundColor Cyan
-    Invoke-Native npx -y skills add DietrichGebert/ponytail -g @flags --skill "*" -y
     Write-Host "==> Installing humanizer for: $($list -join ', ')" -ForegroundColor Cyan
     Invoke-Native npx -y skills add blader/humanizer -g @flags --skill "*" -y
     Write-Host "==> Installing PM skills for: $($list -join ', ')" -ForegroundColor Cyan

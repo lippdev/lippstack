@@ -1,7 +1,7 @@
 {
   "name": "po-skills",
-  "version": "0.7.0",
-  "description": "Product owner skills: brainstorming (with YC forcing questions) and writing-plans (with decision briefs and ponytail debt tracking) take an idea to an approved design and plan; jira-stories and release-notes put the work in Jira and Confluence.",
+  "version": "0.8.0",
+  "description": "Compare product options, plan an approved change, draft Jira stories and release notes, or review Portuguese acceptance criteria for Notion.",
   "author": {
     "name": "lippstack"
   }

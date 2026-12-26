@@ -18,14 +18,12 @@ Third-party design skills, copied here so they install with the rest of lippstac
 
 ## Install
 
-```
-/plugin install design-skills --marketplace lippdev/lippstack
-```
+After registering the [marketplace](../../README.md), use `codex plugin add design-skills@lippstack` or `claude plugin install design-skills@lippstack`.
 
 `hallmark` generates images only if you set `TOGETHER_API_KEY`; without it, it uses stand-ins. All are MIT licensed; each skill folder keeps its original `LICENSE`.
 
-To pull the latest upstream versions, run `scripts/sync-vendor.sh` from the repo root. It updates the commits in the table above; then bump `version` in `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`.
+Run `scripts/sync-vendor.sh` from the repo root to check for updates. When a bundled skill or its license changes, the script refreshes the copy and records its source commit in the table. Bump the plugin and marketplace versions when you commit an update.
 
-The sync preserves explicit invocation for `prototype`, `review-animations` and `unslop-ui`. For `unslop-ui`, a link alone does not trigger edits. If you omit the target, it uses the UI files changed in the conversation or asks which files to edit.
+The sync preserves explicit invocation for `prototype`, `review-animations` and `unslop-ui` in both Codex and Claude Code. For `unslop-ui`, a link alone does not trigger edits. If you omit the target, it uses the UI files changed in the conversation or asks which files to edit.
 
 References to `pick-ui-library` include a fallback when it is not installed. Some skills mention other optional skills that are not copied here.

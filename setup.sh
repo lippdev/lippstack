@@ -2,6 +2,7 @@
 # Installs lippstack on macOS and Linux. Run it from the repo folder.
 #
 #   ./setup.sh                              Claude Code: mods, skills and plugins
+#   ./setup.sh --codex                      Codex: native Lippstack skill plugins
 #   ./setup.sh --agents codex,gemini-cli    also the skills for other agents (npx skills)
 #
 # Agent ids: codex, gemini-cli, kimi-code-cli, opencode, cursor, github-copilot, ...
@@ -10,22 +11,47 @@ set -euo pipefail
 
 here="$(cd "$(dirname "$0")" && pwd)"
 
-LIPPSTACK_PLUGINS="savvy-progress stage-bar done-ping where-line guardrails cloud-rain design-skills po-skills eng-skills"
-# Dean Peters' PM skills (CC BY-NC-SA 4.0): only the ones we use, out of 77.
+LIPPSTACK_PLUGINS="savvy-progress stage-bar done-ping where-line guardrails design-skills po-skills eng-skills"
+CODEX_PLUGINS="design-skills po-skills eng-skills"
+# Selected PM skills from Dean Peters' marketplace (CC BY-NC-SA 4.0).
 PM_SKILLS="user-story user-story-splitting epic-breakdown-advisor epic-hypothesis
   prd-development prioritization-advisor roadmap-planning discovery-process
   jobs-to-be-done problem-statement incoming-request-advisor stakeholder-mapping"
 OFFICIAL_PLUGINS="hookify claude-md-management session-report playwright"
 
 agents=""
+codex_only=false
 while [ $# -gt 0 ]; do
   case "$1" in
-    --agents) agents="${2:-}"; shift 2 ;;
+    --codex) codex_only=true; shift ;;
+    --agents)
+      if [ -z "${2:-}" ] || [[ "$2" == -* ]]; then
+        echo "Error: --agents needs a comma-separated list of agent ids." >&2
+        exit 1
+      fi
+      agents="$2"; shift 2 ;;
     --agents=*) agents="${1#--agents=}"; shift ;;
-    -h|--help) sed -n '2,8p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,9p' "$0"; exit 0 ;;
     *) echo "Unknown option: $1 (see ./setup.sh --help)" >&2; exit 1 ;;
   esac
 done
+
+if "$codex_only"; then
+  if [ -n "$agents" ]; then
+    echo "Error: choose either --codex or --agents." >&2
+    exit 1
+  fi
+  if ! command -v codex >/dev/null 2>&1; then
+    echo "Error: --codex needs the Codex CLI in PATH." >&2
+    exit 1
+  fi
+  codex plugin marketplace add "$here"
+  for plugin in $CODEX_PLUGINS; do
+    codex plugin add "${plugin}@lippstack"
+  done
+  echo "Done! Start a new Codex session to use the plugins."
+  exit 0
+fi
 
 install_claude() {
   echo "==> Registering lippstack marketplace..."
@@ -37,8 +63,6 @@ install_claude() {
   done
 
   # Third-party plugin, pulled from its own GitHub repo so it stays current.
-  echo "==> Installing ponytail..."
-  claude plugin install ponytail@lippstack
   echo "==> Installing humanizer..."
   claude plugin install humanizer@lippstack
 
@@ -71,8 +95,6 @@ install_agents() {
 
   echo "==> Installing lippstack skills for: $agents"
   npx -y skills add "$here" -g "${flags[@]}" --skill '*' -y
-  echo "==> Installing ponytail for: $agents"
-  npx -y skills add DietrichGebert/ponytail -g "${flags[@]}" --skill '*' -y
   echo "==> Installing humanizer for: $agents"
   npx -y skills add blader/humanizer -g "${flags[@]}" --skill '*' -y
   echo "==> Installing PM skills for: $agents"

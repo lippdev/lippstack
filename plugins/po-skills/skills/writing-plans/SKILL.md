@@ -1,6 +1,6 @@
 ---
 name: writing-plans
-description: Use when you have a spec or requirements for a multi-step task, before touching code
+description: Write a testable implementation plan from an approved design or settled requirements. Use when the user asks for an implementation plan or approves a design for planning. Skip routine edits, bug fixes and requests to execute an existing plan.
 ---
 
 # Writing Plans
@@ -135,27 +135,14 @@ git commit -m "add specific feature" -- tests/path/test.py src/path/file.py
 ```
 ````
 
-## Decision Briefs & Technical Debt Shortcuts
+## Decisions and follow-up
 
-When an architectural or implementation choice involves a significant trade-off,
-record a Decision Brief in the plan:
+For a significant trade-off, record the choice, why it fits and what
+would make you revisit it. Keep this with the affected task in the plan.
 
-```markdown
-### Decision Brief: [Title]
-- **ELI10:** [Plain explanation in 1-2 sentences of what is being decided]
-- **Stakes:** [What breaks or what is lost if we choose incorrectly]
-- **Completeness:** [Rate options 1-10: 10 = complete solution, 7 = clean happy path, 3 = rough shortcut]
-- **Recommendation:** [Chosen approach and rationale]
-```
-
-### The Ponytail Shortcut Rule
-If a chosen task or step takes an intentional shortcut (Completeness ≤ 7) for speed or simplicity:
-- **Do not hide it.**
-- Explicitly annotate the code at implementation time with a `shortcut:` comment:
-  ```ts
-  // shortcut: in-memory state only, upgrade to Redis when multi-instance is needed
-  ```
-- With ponytail installed, `/ponytail-debt` lists these as a debt ledger; without it, `grep -rn "shortcut:"` does the same.
+For example, a single worker can keep its queue in memory if losing it
+on restart is acceptable. Add a persistence test and shared storage
+before running more than one worker or promising durable delivery.
 
 ## What a Step Contains
 
