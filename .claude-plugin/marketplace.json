@@ -53,15 +53,15 @@
     {
       "name": "design-skills",
       "source": "./plugins/design-skills",
-      "description": "Skills: apple-design, animate, choreograph, gestures, review-animations, remove-animations, animation-performance, break-ui, prototype (Emil Kowalski) and hallmark (Nutlope) for better-looking web UI. Includes unslop-ui for interface copy and chart cleanup.",
-      "version": "0.7.2",
+      "description": "Skills: apple-design, animate, choreograph, gestures, review-animations, remove-animations, animation-performance, break-ui, prototype (Emil Kowalski) and hallmark (Nutlope) for better-looking web UI. Includes unslop-ui for on-demand cleanup of UI copy, visuals, layout, interactions and charts.",
+      "version": "0.8.0",
       "category": "skills"
     },
     {
       "name": "po-skills",
       "source": "./plugins/po-skills",
       "description": "Skills: brainstorming (with YC forcing questions) and writing-plans (with decision briefs and ponytail debt tracking), plus jira-stories and release-notes.",
-      "version": "0.6.3",
+      "version": "0.7.0",
       "category": "skills"
     },
     {

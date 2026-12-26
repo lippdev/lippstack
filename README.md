@@ -21,7 +21,7 @@ By [Filipe Moreira](https://filipemoreira.top).
 
 | Plugin | Source | What it does |
 | :- | :- | :- |
-| [design-skills](plugins/design-skills) | Copied here | From [Emil Kowalski](https://github.com/emilkowalski/skills): `apple-design` (Apple-style motion, gestures and materials on the web), `animate` (one animation, decided in order), `choreograph` (several elements moving together), `gestures` (drag, swipe, sheets), `review-animations`, `remove-animations` (cut motion you don't need), `animation-performance` (animations that drop frames), `break-ui` (worst-case data) and `prototype` (several versions behind a picker). `hallmark` ([Nutlope](https://github.com/nutlope/hallmark), 2.0): pages that don't look AI-generated, with `audit` and `redesign`. `unslop-ui` ([Felipe Basurto](https://github.com/felipebasurto/unslop-ui)) removes generic AI patterns from interface copy and charts when requested. |
+| [design-skills](plugins/design-skills) | Copied here | From [Emil Kowalski](https://github.com/emilkowalski/skills): `apple-design` (Apple-style motion, gestures and materials on the web), `animate` (one animation, decided in order), `choreograph` (several elements moving together), `gestures` (drag, swipe, sheets), `review-animations`, `remove-animations` (cut motion you don't need), `animation-performance` (animations that drop frames), `break-ui` (worst-case data) and `prototype` (several versions behind a picker). `hallmark` ([Nutlope](https://github.com/nutlope/hallmark), 2.0): pages that don't look AI-generated, with `audit` and `redesign`. `unslop-ui` ([Felipe Basurto](https://github.com/felipebasurto/unslop-ui)) cleans up UI copy, visuals, layout, interactions and charts on request. |
 | [po-skills](plugins/po-skills) | Ours, plus two adapted | `jira-stories` and `release-notes` (ours): stories into Jira, finished work into release notes on Confluence. `brainstorming` (enriched with YC forcing questions) and `writing-plans` (with Decision Briefs and Ponytail debt tracking) from [obra/superpowers](https://github.com/obra/superpowers). |
 | [eng-skills](plugins/eng-skills) | Ours | Engineering, QA & delivery: `investigate` (systematic root cause debugging with the 3-strike rule), `qa` (exploratory verification across UI/API/CLI with mandatory regression tests), and `ship` (pre-flight checks, doc sync, PR). `freeze` and `careful` live in the guardrails mod. |
 | ponytail | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) | Lazy senior dev mode: the simplest code that works. YAGNI, stdlib first, no unrequested abstractions. Commands `/ponytail-audit`, `/ponytail-review` and more. |
@@ -147,7 +147,7 @@ The skills are meant to be used in this order. Skip the steps a small task doesn
 | 2. Frame the problem | `problem-statement`, `jobs-to-be-done`, `discovery-process` | "Write a problem statement for investors who can't find their portfolio report" | Who has the problem, what it costs them, how you'd know it's solved |
 | 3. Decide what to build | `prd-development`, `prioritization-advisor`, `roadmap-planning` | "Turn this into a PRD" / "Help me prioritize these 8 items for Q1" | A PRD with success criteria; a framework picked for your context and a ranked list |
 | 4. Shape the work | `epic-hypothesis`, `epic-breakdown-advisor`, `jira-stories` | "Break epic INV-120 into stories and create them in Jira" | Stories with Gherkin criteria in the team's style, created under the epic after you approve |
-| 5. Design the build | `brainstorming` | "Let's build an export-to-PDF button for the report" | Questions one at a time with YC forcing perspectives (10-star, narrowest wedge, elimination), a size for the work, and a design doc in `docs/specs/` |
+| 5. Design the build | `brainstorming` | "Let's build an export-to-PDF button for the report" | Open decisions, trade-offs and a design for approval in chat or in `docs/specs/` |
 | 6. Plan the build | `writing-plans` | "Write the plan for the approved design" | Small tasks with files, names and tests in `docs/plans/`, plus Decision Briefs and Ponytail `shortcut:` debt tags |
 | 7. Build it | `ponytail` (always on), `/freeze`, `investigate` | "Run the plan" / "investigate why the worker crashes" | Smallest code that does the job. When debugging: Iron Law (root cause first, 3-strike rule) and scope freezing |
 | 8. Verify it | `qa`, `/ponytail-review`, `hallmark audit`, `break-ui`, `animation-performance` | "QA this new endpoint" / "break the portfolio card" / "/ponytail-review" | Adversarial exploration beyond happy path; mandatory automated regression tests for any bug found; visual & code reviews |
@@ -171,8 +171,8 @@ Both need the Atlassian connector, and both show you the result before touching 
 ### Brainstorming and plans
 
 - `brainstorming` asks one question at a time. It uses YC-style forcing questions to uncover the **10-star vision**, the **narrowest wedge** (minimum slice of value), and what can be **eliminated** completely.
-- It reads the project before its first question. Before it writes anything, it lays out two or three ways to build it, with the trade-offs and a recommendation, and you pick one.
-- It then sizes the work: a quick task is just done, a small change gets a short design doc, and a project gets the full one in `docs/specs/`. Both record the approaches considered and the one you chose.
+- It reads the project first and asks only about choices that would change the result. For a standalone script with obvious defaults, it builds the script and tells you which defaults it chose.
+- If the whole change fits in a message, you can approve it in chat. For larger changes it compares approaches and writes a short or full design in `docs/specs/` for approval.
 - For anything visual it can open a local page (`localhost`) with mockups side by side.
 - `writing-plans` produces bite-sized, testable tasks in `docs/plans/`. If architectural trade-offs or intentional shortcuts are taken, it frames a Decision Brief and marks the code with `shortcut: <reason>`, connecting straight into `ponytail-debt`.
 - At the end it asks how to run the plan: **subagent-driven** (one fresh agent per task plus review) or **native** (this session does it, review at the end).
@@ -248,7 +248,7 @@ It fits the workflow beside step 10: use it for the video that goes with a relea
 | `hallmark audit <file or folder>` | A ranked list of what looks generated. Edits nothing |
 | `hallmark redesign <target>` | New visual layer, same routes, copy and brand. Asks before deleting anything |
 | "Lock the system" (after a hallmark build) | Saves the design as a `design.md`; later pages reuse it |
-| `unslop-ui <file or folder>` | Removes generic AI patterns from interface copy and charts; add `--surface` for optional visual cleanup |
+| `unslop-ui <file or folder>` | Version 2 includes visuals, layout and interactions by default. Say “only the copy” to narrow the scope or add `--plan` to review changes before edits. |
 | "Make this sheet feel like iOS" | `apple-design`: springs, gestures, interruptible transitions, materials, reduced motion |
 | "Animate this dropdown" | `animate`: decides whether it should move, then easing, duration and origin |
 | "Stagger this list" / "the hero entrance feels robotic" | `choreograph`: order, overlap and what stays still across the group |

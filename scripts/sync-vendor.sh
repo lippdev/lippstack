@@ -41,8 +41,17 @@ for (const name of ['prototype', 'review-animations', 'unslop-ui']) {
   const file = path.join(dest, name, 'SKILL.md');
   let text = fs.readFileSync(file, 'utf8');
   if (name === 'unslop-ui') {
-    text = text.replace(/Use when asked to clean up,[\s\S]*?as a final pass once you finish building or restyling a screen\./, 'Only runs when explicitly requested.');
+    // Upstream v2 treats a bare link as permission to edit every screen.
+    const trigger = /Use when asked to clean up,.*?as a final pass once you finish building or restyling a screen\./;
+    const target = /^1\. \*\*Find the target\.\*\* .+$/m;
+    const plan = '**If the user wants to see the plan first**';
+    if (!trigger.test(text) || !target.test(text) || !text.includes(plan)) {
+      throw new Error(`Review the invocation, scope and plan instructions in ${file}`);
+    }
+    text = text.replace(trigger, 'Only runs when explicitly requested.');
     if (!text.includes('disable-model-invocation: true')) text = text.replace(/^(description: .*)$/m, '$1\ndisable-model-invocation: true');
+    text = text.replace(target, '1. **Find the target.** Run only on explicit request. A link alone is not a request. Use the screen, file, folder or component the user named. Otherwise use the UI files changed in this conversation, or ask if there are none. Cover the whole project only if asked. Respect limits such as "only the copy" or "leave behavior alone".');
+    text = text.replace(plan, '**If the user asks for `--plan` or wants to see the plan first**');
   }
   text = text.replace(/^(description: )(.+)$/m, (_, prefix, value) => {
     if (/only runs when explicitly/i.test(value)) return prefix + value;
@@ -53,7 +62,7 @@ for (const name of ['prototype', 'review-animations', 'unslop-ui']) {
   fs.writeFileSync(file, text);
 
   const openaiFile = path.join(dest, name, 'agents', 'openai.yaml');
-  if (fs.existsSync(openaiFile)) {
+  if (name === 'unslop-ui' || fs.existsSync(openaiFile)) {
     let yaml = fs.readFileSync(openaiFile, 'utf8');
     yaml = yaml.replace(/^(\s*allow_implicit_invocation:\s*)true\b/m, '$1false');
     if (!/^\s*allow_implicit_invocation:\s*false\b/m.test(yaml)) throw new Error(`Missing allow_implicit_invocation: false in ${openaiFile}`);

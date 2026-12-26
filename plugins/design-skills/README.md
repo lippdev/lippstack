@@ -14,7 +14,7 @@ Third-party design skills, copied here so they install with the rest of lippstac
 | `gestures` | [emilkowalski/skills](https://github.com/emilkowalski/skills/tree/main/skills/gestures) @ `82d613b` | Drag, swipe and sheet interactions that follow the finger 1:1 and can be caught mid-animation. Defaults to Base UI Drawer for drawers. |
 | `remove-animations` | [emilkowalski/skills](https://github.com/emilkowalski/skills/tree/main/skills/remove-animations) @ `82d613b` | Finds motion the interface doesn't need (keyboard actions, high-frequency surfaces, decoration) and deletes it. Only subtracts. |
 | `hallmark` | [nutlope/hallmark](https://github.com/nutlope/hallmark) @ `04977e1` (2.0.0) | Pushes generated pages away from the generic AI look: a fixed floor of rules, a dealt theme, and a lint script (`sloplint`, needs Node) that must pass before it hands back. Builds from the real product when it can capture it. Verbs `audit` and `redesign`. |
-| `unslop-ui` | [felipebasurto/unslop-ui](https://github.com/felipebasurto/unslop-ui) @ `b3338b7` | Removes generic AI patterns from interface copy and charts; optional surface cleanup. Runs only when requested. |
+| `unslop-ui` | [felipebasurto/unslop-ui](https://github.com/felipebasurto/unslop-ui) @ `073666a` | Cleans up UI copy, visuals, layout, interactions and charts on request. Use `--plan` to see the changes first. |
 
 ## Install
 
@@ -26,4 +26,6 @@ Third-party design skills, copied here so they install with the rest of lippstac
 
 To pull the latest upstream versions, run `scripts/sync-vendor.sh` from the repo root. It updates the commits in the table above; then bump `version` in `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`.
 
-The sync preserves explicit invocation for `prototype`, `review-animations` and `unslop-ui`. References to `pick-ui-library` include a fallback when it is not installed. Some skills mention other optional skills that are not copied here.
+The sync preserves explicit invocation for `prototype`, `review-animations` and `unslop-ui`. For `unslop-ui`, a link alone does not trigger edits. If you omit the target, it uses the UI files changed in the conversation or asks which files to edit.
+
+References to `pick-ui-library` include a fallback when it is not installed. Some skills mention other optional skills that are not copied here.
