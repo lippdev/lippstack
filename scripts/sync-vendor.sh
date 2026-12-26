@@ -7,17 +7,20 @@ dest="$root/plugins/design-skills/skills"
 readme="$root/plugins/design-skills/README.md"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
+staged="$tmp/skills"
+mkdir -p "$staged"
 
 # repo, path of the skill inside it, skill name here
 sync() {
-  git clone -q --depth 1 "https://github.com/$1.git" "$tmp/$3"
-  rm -rf "${dest:?}/${3:?}"
-  cp -R "$tmp/$3/$2" "$dest/$3"
-  cp "$tmp/$3/LICENSE" "$dest/$3/LICENSE"
-  sha="$(git -C "$tmp/$3" rev-parse --short=7 HEAD)"
-  # keep the commit in the README table row of this skill in step
-  perl -pi -e 's/\@ `[0-9a-f]{7,}`/\@ `'"$sha"'`/ if /^\| `\Q'"$3"'\E` \|/' "$readme"
-  echo "$3 <- $1 @ $sha"
+  local repo="$tmp/repos/$1" sha
+  if [ ! -d "$repo" ]; then
+    mkdir -p "$repo"
+    git clone -q --depth 1 "https://github.com/$1.git" "$repo"
+  fi
+  cp -R "$repo/$2" "$staged/$3"
+  cp "$repo/LICENSE" "$staged/$3/LICENSE"
+  sha="$(git -C "$repo" rev-parse --short=7 HEAD)"
+  printf '%s %s %s\n' "$3" "$1" "$sha" >> "$tmp/revisions"
 }
 
 sync emilkowalski/skills skills/apple-design apple-design
@@ -33,7 +36,7 @@ sync nutlope/hallmark skills/hallmark hallmark
 sync felipebasurto/unslop-ui skills/unslop-ui unslop-ui
 
 # Keep the explicit invocation restriction for agents that ignore the Claude flag.
-node - "$dest" <<'NODE'
+node - "$staged" <<'NODE'
 const fs = require('fs');
 const path = require('path');
 const dest = process.argv[2];
@@ -62,7 +65,10 @@ for (const name of ['prototype', 'review-animations', 'unslop-ui']) {
   fs.writeFileSync(file, text);
 
   const openaiFile = path.join(dest, name, 'agents', 'openai.yaml');
-  if (name === 'unslop-ui' || fs.existsSync(openaiFile)) {
+  if (!fs.existsSync(openaiFile)) {
+    fs.mkdirSync(path.dirname(openaiFile), { recursive: true });
+    fs.writeFileSync(openaiFile, 'policy:\n  allow_implicit_invocation: false\n');
+  } else {
     let yaml = fs.readFileSync(openaiFile, 'utf8');
     yaml = yaml.replace(/^(\s*allow_implicit_invocation:\s*)true\b/m, '$1false');
     if (!/^\s*allow_implicit_invocation:\s*false\b/m.test(yaml)) throw new Error(`Missing allow_implicit_invocation: false in ${openaiFile}`);
@@ -79,4 +85,26 @@ for (const name of ['animate', 'gestures']) {
 }
 NODE
 
-echo "Bump design-skills in its plugin.json and in .claude-plugin/marketplace.json."
+# An upstream commit can change a skill we don't ship. Compare the copies
+# after applying our portability edits, including the license and file modes.
+changed=false
+while read -r name repo sha; do
+  if [ -d "$dest/$name" ]; then
+    result=0
+    git diff --no-index --quiet -- "$dest/$name" "$staged/$name" || result=$?
+    case "$result" in
+      0) echo "$name is current"; continue ;;
+      1) ;;
+      *) exit "$result" ;;
+    esac
+  fi
+  rm -rf "${dest:?}/${name:?}"
+  mv "$staged/$name" "$dest/$name"
+  perl -pi -e 's/\@ `[0-9a-f]{7,}`/\@ `'"$sha"'`/ if /^\| `\Q'"$name"'\E` \|/' "$readme"
+  echo "$name <- $repo @ $sha"
+  changed=true
+done < "$tmp/revisions"
+
+if "$changed"; then
+  echo "Bump design-skills in its plugin.json and in .claude-plugin/marketplace.json."
+fi

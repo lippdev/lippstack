@@ -1,7 +1,7 @@
 {
   "name": "design-skills",
-  "version": "0.8.0",
-  "description": "Design skills we use: apple-design, animate, choreograph, gestures, review-animations, remove-animations, animation-performance, break-ui and prototype (Emil Kowalski) for motion that feels right, drag and swipe, motion review and cleanup, smooth frames, worst-case data and UI variants, and hallmark (Nutlope) against generic AI-looking pages. Includes unslop-ui (Felipe Basurto) for on-demand cleanup of UI copy, visuals, layout, interactions and charts.",
+  "version": "0.8.1",
+  "description": "Build and review UI motion, gestures and prototypes with nine skills from Emil Kowalski. Use hallmark for pages and unslop-ui for cleanup.",
   "author": {
     "name": "lippstack"
   }

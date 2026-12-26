@@ -12,8 +12,14 @@ permissions:
 jobs:
   sync:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
       - name: Sync vendored design skills
         id: sync
         run: |
@@ -22,6 +28,8 @@ jobs:
             ./scripts/sync-vendor.sh
             echo EOF
           } >> "$GITHUB_OUTPUT"
+      - name: Validate the synced files before opening a PR
+        run: node scripts/check.mjs
       - uses: peter-evans/create-pull-request@v8
         with:
           branch: chore/sync-vendor
@@ -34,5 +42,10 @@ jobs:
             ${{ steps.sync.outputs.log }}
             ```
 
-            Before merging: bump `design-skills` in `plugin.json` and `.claude-plugin/marketplace.json` (CI checks they match).
+            The sync passed the repository checks. Review the diff, then bump
+            `design-skills` in both manifests. Choose a patch for fixes or a
+            minor version for new behavior.
+
+            If GitHub requests approval for this automated PR, select
+            **Approve workflows to run** and verify the install jobs before merging.
           delete-branch: true

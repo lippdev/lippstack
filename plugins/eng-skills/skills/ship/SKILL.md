@@ -57,7 +57,7 @@ Craft an atomic, conventional commit:
 - Provide a clear bulleted list in the commit body:
   - What changed.
   - Why the change was made.
-  - Any architectural trade-offs or `shortcut:` annotations (listed by `/ponytail-debt` if ponytail is installed).
+  - Any deliberate trade-offs, remaining limitations and follow-up work.
 
 ---
 
@@ -84,4 +84,4 @@ Craft an atomic, conventional commit:
 ## 6. Next Steps
 
 - If working with Jira/Confluence: suggest running `release-notes` to update the release notes on Confluence.
-- If ponytail is installed: suggest `/ponytail-review` to double-check the final diff; otherwise offer a fresh review of the diff.
+- Review the final diff against the request and report any unverified behavior.

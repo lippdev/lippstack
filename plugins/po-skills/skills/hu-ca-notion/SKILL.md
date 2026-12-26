@@ -1,10 +1,14 @@
 ---
 name: hu-ca-notion
-description: Escreve épicos, histórias de usuário (US) e critérios de aceite (CA) no formato do PO, primeiro no repo ou na planilha do produto, e depois leva ao Notion (Épicos, Trilha de Discovery e, para bug, ajuste ou melhoria, Trilha de Delivery). Use quando o pedido for escrever ou revisar HU, CA ou épico, "subir no Notion", abrir um ajuste, bug ou melhoria para o time, ou conferir se o Notion está igual ao repo.
+description: Write or review Portuguese user stories (HU), acceptance criteria (CA) and epics in the team's backlog format. Use for “revisar HUs e CAs”, “subir no Notion” or comparing the product spreadsheet with Notion. Skip Jira tickets, code fixes and general UI changes. Confirm each write separately.
 argument-hint: "[épico, tema, US ou ajuste]"
 ---
 
 # HUs, CAs e Notion
+
+For a review or a draft in chat, use the supplied material. Write in
+Portuguese and list missing decisions under “Lacunas”. A review needs
+no Notion connection and authorizes no changes to files or pages.
 
 ## Regra de ouro: a skill sugere, o PO decide
 
@@ -14,7 +18,7 @@ Esta skill **não faz nada por conta própria**. Nem arquivo, nem planilha, nem 
 - Nunca crie opção de campo, banco, página-modelo, épico, fase ou ID sem pedido.
 - Onde o padrão não está fechado (lista abaixo), **pergunte** ao PO, mostre como o produto já faz (lendo o que existe) e **sugira** 2 ou 3 opções baseadas nisso. O PO escolhe e monta.
 
-**Sempre perguntar, nunca assumir:**
+**Ask only about fields needed for the current step.**
 1. Épicos: quantos, um por fase ou por pilar, nome e formato do corpo.
 2. Nome das fases (`V0`/`V1` ou `Fase 1`/`Fase 2`…) e qual opção do campo Fase usar.
 3. Prefixo do título das tasks (produto e fase) e se o produto usa códigos (B-xx, M-xx).
@@ -22,7 +26,7 @@ Esta skill **não faz nada por conta própria**. Nem arquivo, nem planilha, nem 
 5. Prioridade e Responsável: ficam vazios, a menos que o PO diga o valor. Status: o template já define o inicial (ex.: Aguardando Dev), e a skill não o muda depois sem pedido.
 6. Corpo da task: se as tasks existentes do produto usam outro modelo que o do template, mostre e pergunte qual seguir.
 
-Se faltar uma dessas respostas, pare e pergunte. Não preencha com um padrão "provável".
+If a required field is missing, ask before writing. Never invent a default.
 
 A fonte de verdade é sempre o **repo ou a planilha** do produto. O Notion só recebe o que já está lá, e às vezes serve para consultar o que já existe. Nunca escreva primeiro no Notion e nunca deixe o Notion com algo que o repo não tem.
 

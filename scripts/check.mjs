@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 // Repo consistency checks, no dependencies: node scripts/check.mjs
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
-import { dirname, join, relative, resolve } from 'node:path'
+import { dirname, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const errors = []
 const warnings = []
-const rel = p => relative(root, p)
+const rel = p => relative(root, p).split(sep).join('/')
 const read = p => readFileSync(join(root, p), 'utf8')
 
 // Copied from upstream by scripts/sync-vendor.sh: report, don't fail.
@@ -47,6 +47,22 @@ for (const p of local) {
   if (own.version !== p.version) errors.push(`${p.name}: version ${p.version} in marketplace.json but ${own.version} in ${manifest}; bump both`)
 }
 
+const codexMarketplace = JSON.parse(read('.agents/plugins/marketplace.json'))
+const skillPacks = local.filter(p => existsSync(join(root, p.source, 'skills')))
+const codexNames = codexMarketplace.plugins.map(p => p.name)
+if (codexMarketplace.name !== marketplace.name ||
+    codexNames.length !== skillPacks.length ||
+    skillPacks.some(p => !codexNames.includes(p.name))) {
+  errors.push('Codex marketplace must list each local skill pack once')
+}
+for (const p of codexMarketplace.plugins) {
+  const pack = skillPacks.find(pack => pack.name === p.name)
+  if (!pack || p.source?.source !== 'local' || p.source.path !== pack.source ||
+      existsSync(join(root, p.source.path, 'hooks'))) {
+    errors.push(`Codex marketplace: ${p.name} must point to a shared skill pack without hooks`)
+  }
+}
+
 // 3. SKILL.md frontmatter follows the Agent Skills spec, so every agent loads it.
 function frontmatter(text) {
   const m = /^---\r?\n([\s\S]*?)\r?\n---/.exec(text)
@@ -72,14 +88,13 @@ for (const f of skills) {
     errors.push(`${where}: name must be lowercase letters, digits and hyphens, at most 64 characters`)
   if (!fm.description) errors.push(`${where}: description is missing`)
   else if (fm.description.length > 1024) errors.push(`${where}: description is ${fm.description.length} characters, the limit is 1024`)
-  // Only Claude Code reads disable-model-invocation; other agents need it in words.
-  if (fm['disable-model-invocation'] === 'true' && !/explicitly|only (runs?|when)/i.test(fm.description ?? '')) {
-    const msg = `${where}: disable-model-invocation is Claude-only; say in the description that it runs only when explicitly asked`
-    ;(where.startsWith(VENDORED) ? warnings : errors).push(msg)
-  }
+  // Claude and Codex use different settings. Other agents need the restriction in words.
   if (fm['disable-model-invocation'] === 'true') {
+    if (!/explicitly|only (runs?|when)/i.test(fm.description ?? '')) {
+      errors.push(`${where}: say in the description that it runs only when explicitly asked`)
+    }
     const openaiYaml = join(dirname(f), 'agents/openai.yaml')
-    if (existsSync(openaiYaml) && /^\s*allow_implicit_invocation:\s*true\b/m.test(readFileSync(openaiYaml, 'utf8'))) {
+    if (!existsSync(openaiYaml) || !/^policy:\s*\r?\n[ \t]+allow_implicit_invocation:[ \t]*false\s*$/m.test(readFileSync(openaiYaml, 'utf8'))) {
       errors.push(`${rel(openaiYaml)}: allow_implicit_invocation must be false when SKILL.md sets disable-model-invocation: true`)
     }
   }
@@ -94,13 +109,28 @@ for (const p of local) {
   if (!tests.length) errors.push(`${p.name}: a mod with no tests; add plugins/${p.name}/tests/*.test.ts (claude plugin test)`)
 }
 
-const setupSh = read('setup.sh')
-const setupPs1 = read('setup.ps1')
-const byHand = /### Or by hand[\s\S]*?```bash\n([\s\S]*?)```/.exec(read('README.md'))?.[1] ?? ''
+// Check each installer list separately. A Codex entry cannot satisfy the Claude check.
+const shList = key => read('setup.sh').match(new RegExp(`^${key}="([^"]+)"`, 'm'))?.[1].trim().split(/\s+/) ?? []
+const psList = key => {
+  const block = read('setup.ps1').split(`$${key} = @(`)[1]?.split(')')[0] ?? ''
+  return [...block.matchAll(/"([^"]+)"/g)].map(m => m[1])
+}
+function checkList(label, found, required) {
+  if ([...found].sort().join(' ') !== [...required].sort().join(' ')) {
+    errors.push(`${label}: expected ${required.join(', ')}, got ${found.join(', ')}`)
+  }
+}
+const names = local.map(p => p.name)
+const pluginId = name => `${name}@${marketplace.name}`
+checkList('setup.sh LIPPSTACK_PLUGINS', shList('LIPPSTACK_PLUGINS'), names)
+checkList('setup.ps1 lippPlugins', psList('lippPlugins'), names.map(pluginId))
+checkList('setup.sh CODEX_PLUGINS', shList('CODEX_PLUGINS'), codexNames)
+checkList('setup.ps1 codexPlugins', psList('codexPlugins'), codexNames.map(pluginId))
+checkList('setup.ps1 pmSkills', psList('pmSkills'), shList('PM_SKILLS'))
+checkList('setup.ps1 officialPlugins', psList('officialPlugins'), shList('OFFICIAL_PLUGINS'))
+const byHand = /### Or by hand[\s\S]*?```bash\r?\n([\s\S]*?)```/.exec(read('README.md'))?.[1] ?? ''
 if (!byHand) errors.push('README.md: no "### Or by hand" bash block found')
 for (const { name } of local) {
-  if (!new RegExp(`(^|[\\s"])${name}([\\s;"\\\\]|$)`, 'm').test(setupSh)) errors.push(`setup.sh does not install ${name}`)
-  if (!setupPs1.includes(`"${name}@lippstack"`)) errors.push(`setup.ps1 does not install ${name}`)
   if (!byHand.includes(`claude plugin install ${name}@lippstack`)) errors.push(`README.md "Or by hand" does not install ${name}`)
 }
 

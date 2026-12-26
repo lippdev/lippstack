@@ -1,6 +1,6 @@
 ---
 name: brainstorming
-description: "Design a feature or change before building it. Read the project, ask about open decisions, and compare approaches with YC forcing questions. Show a small change in full or write a design doc in docs/specs/ for approval. Use when the user asks to brainstorm, design or think through something new, or starts a feature that has no spec yet. Not for small fixes, bugs or tasks with an approved plan."
+description: "Explore a product decision before building. Use when asked to brainstorm, clarify requirements, or compare approaches to a feature whose purpose or scope is open. Skip requests to implement a defined change, animate a component, fix a bug, or execute an approved plan."
 ---
 
 # Brainstorming

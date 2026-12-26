@@ -1,6 +1,6 @@
 ---
 name: jira-stories
-description: Turn a feature, epic or PRD into user stories with acceptance criteria and create them in Jira after the user approves them. Use when the user asks to write stories "in Jira", "create the cards", "put this in the backlog", or to break an epic into Jira issues.
+description: Draft user stories and acceptance criteria for a Jira project or epic. Use when the request or project context identifies Jira as the destination. Generic requests for backlog cards, a local draft or a Notion update do not imply Jira. Create issues only after explicit approval.
 argument-hint: "[epic key, feature or PRD]"
 ---
 
@@ -8,13 +8,16 @@ argument-hint: "[epic key, feature or PRD]"
 
 Write the stories, show them, and create them in Jira only after the user says yes. The draft is cheap; cards in someone's backlog are not.
 
-Uses an Atlassian/Jira MCP server or connector (tools such as `getAccessibleAtlassianResources`, `createJiraIssue`, `searchJiraIssuesUsingJql`). If it is not connected, stop and say so; still offer the stories as text.
+Use an Atlassian MCP server or connector for live Jira data. Without it,
+draft in chat from the supplied requirements. Mark missing information and
+say that project conventions and duplicates are unverified. If all you
+have is an issue key, ask for the issue text. Never claim an issue was created.
 
 ## 1. Gather
 
 - **Source.** An epic key (read it with `getJiraIssue`), a PRD or spec (read the file or page), or a description in chat. If it is only a sentence, ask the two or three questions that change the stories: who the user is, what outcome counts as done, what is out of scope.
-- **Target.** The project key and, if any, the parent epic. Ask when not given. `getVisibleJiraProjects` lists the projects; the cloud id comes from `getAccessibleAtlassianResources`.
-- **House style.** Read 3 to 5 recent stories in that project (`searchJiraIssuesUsingJql`, `project = KEY AND issuetype = Story ORDER BY created DESC`). Copy their language (Portuguese or English), title style, description layout and labels. The team's conventions beat this skill's defaults.
+- **Target.** Confirm the project key and any parent epic before creating issues. A text draft can proceed without them.
+- **House style.** When connected to a known project, read 3 to 5 recent stories (`searchJiraIssuesUsingJql`, `project = KEY AND issuetype = Story ORDER BY created DESC`). Follow their language, title style, description layout and labels.
 
 ## 2. Draft
 
@@ -39,7 +42,9 @@ Scenario: <name>
 
 ## 3. Review with the user
 
-Show a compact table: title, user, number of scenarios. Then the full text of each story. Ask: create all, change some, or drop some. Wait for an explicit yes.
+Show the draft and any assumptions. Stop here for draft-only requests
+or when Jira is unavailable. Before creating anything, show the exact
+target and stories, then wait for explicit approval.
 
 ## 4. Create
 
