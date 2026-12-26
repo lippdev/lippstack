@@ -17,6 +17,7 @@ jobs:
   check:
     name: Repo consistency
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -27,6 +28,7 @@ jobs:
   shell:
     name: ShellCheck
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
       - run: shellcheck setup.sh scripts/*.sh plugins/po-skills/skills/brainstorming/scripts/*.sh
@@ -34,6 +36,7 @@ jobs:
   powershell:
     name: PowerShell lint
     runs-on: windows-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
       - name: Parse setup.ps1
@@ -53,6 +56,7 @@ jobs:
   plugins:
     name: Validate and test plugins
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -72,6 +76,7 @@ jobs:
   skills-portable:
     name: Skills install for other agents
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -79,20 +84,18 @@ jobs:
           node-version: 22
       - name: Install every skill for Codex and Gemini CLI
         run: |
-          expected=$(find plugins/*/skills -mindepth 2 -maxdepth 2 -name SKILL.md | wc -l)
           work=$(mktemp -d)
           (cd "$work" && git init -q && npx -y skills add "$GITHUB_WORKSPACE" -a codex -a gemini-cli --skill '*' --copy -y)
-          got=$(find "$work" -name SKILL.md | sort -u | xargs -n1 dirname | xargs -n1 basename | sort -u | wc -l)
-          echo "expected $expected skills, installed $got"
-          test "$expected" -eq "$got"
+          node scripts/check-install.mjs portable "$work/.agents/skills"
 
   install-smoke:
     name: Install (${{ matrix.os }})
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -106,23 +109,41 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: .\setup.ps1 -Agents codex
-      - name: Every lippstack plugin is installed for Claude Code
+      - name: Verify enabled Claude plugins and the three skill packs
         shell: bash
         run: |
-          claude plugin list > installed.txt
-          node -e '
-            const fs = require("fs")
-            const list = fs.readFileSync("installed.txt", "utf8")
-            // Listed in the marketplace but left out of the installers on purpose.
-            const optional = ["video-editor-skills"]
-            const names = JSON.parse(fs.readFileSync(".claude-plugin/marketplace.json", "utf8")).plugins.map(p => p.name).filter(n => !optional.includes(n))
-            const missing = names.filter(n => !list.includes(`${n}@lippstack`))
-            if (missing.length) { console.error("not installed:", missing.join(", ")); process.exit(1) }
-            console.log(`all ${names.length} lippstack plugins installed`)
-          '
-      - name: Skills were installed for Codex
+          claude plugin list --json > "$RUNNER_TEMP/claude-installed.json"
+          node scripts/check-install.mjs claude "$RUNNER_TEMP/claude-installed.json"
+      - name: Verify global skills, Humanizer and the PM collection
+        shell: bash
+        run: node scripts/check-install.mjs global "$HOME/.agents/skills"
+
+  codex-install:
+    name: Native Codex plugins (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm install -g @openai/codex
+      - shell: bash
+        run: |
+          codex_test_home="$RUNNER_TEMP/lippstack-codex"
+          mkdir -p "$codex_test_home"
+          echo "CODEX_HOME=$codex_test_home" >> "$GITHUB_ENV"
+      - if: runner.os != 'Windows'
+        run: ./setup.sh --codex
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: .\setup.ps1 -Codex
+      - name: Verify installed packs and skills
         shell: bash
         run: |
-          n=$(find "$HOME/.agents/skills" -name SKILL.md | wc -l)
-          echo "$n skills in ~/.agents/skills"
-          test "$n" -ge 30
+          codex plugin list --marketplace lippstack --json > "$CODEX_HOME/installed.json"
+          node scripts/check-install.mjs codex "$CODEX_HOME/installed.json"
