@@ -13,6 +13,7 @@ plugins/<skills plugin>/skills/<skill>/SKILL.md   Agent Skills: portable to any 
 plugins/<mod>/hooks/register.ts(x)          mods: Claude Code hooks, not portable
 plugins/<mod>/tests/*.test.ts               mod tests (claude plugin test)
 plugins/design-skills/                      vendored by scripts/sync-vendor.sh; don't edit by hand
+plugins/game-skills/                        pinned upstream snapshot, see the pack README for updates
 setup.sh / setup.ps1                        installers (macOS+Linux / Windows)
 scripts/check.mjs                           consistency checks CI runs
 ```

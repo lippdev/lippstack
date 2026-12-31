@@ -11,8 +11,8 @@ set -euo pipefail
 
 here="$(cd "$(dirname "$0")" && pwd)"
 
-LIPPSTACK_PLUGINS="savvy-progress stage-bar done-ping where-line guardrails design-skills po-skills eng-skills"
-CODEX_PLUGINS="design-skills po-skills eng-skills"
+LIPPSTACK_PLUGINS="savvy-progress stage-bar done-ping where-line guardrails design-skills po-skills game-skills eng-skills"
+CODEX_PLUGINS="design-skills po-skills game-skills eng-skills"
 # Selected PM skills from Dean Peters' marketplace (CC BY-NC-SA 4.0).
 PM_SKILLS="user-story user-story-splitting epic-breakdown-advisor epic-hypothesis
   prd-development prioritization-advisor roadmap-planning discovery-process

@@ -5,7 +5,7 @@
     "url": "https://filipemoreira.top"
   },
   "metadata": {
-    "description": "Design, engineering and product skills for Codex and Claude Code, plus Claude Code mods."
+    "description": "Design, engineering, game development and product skills for Codex and Claude Code, plus Claude Code mods."
   },
   "plugins": [
     {
@@ -62,6 +62,13 @@
       "source": "./plugins/eng-skills",
       "description": "Investigate bugs, test behavior and prepare a pull request when explicitly asked to ship.",
       "version": "0.2.2",
+      "category": "skills"
+    },
+    {
+      "name": "game-skills",
+      "source": "./plugins/game-skills",
+      "description": "Design game controls, cameras, audio, levels and AI. Profile frame times and prepare Unreal builds.",
+      "version": "0.1.0",
       "category": "skills"
     },
     {

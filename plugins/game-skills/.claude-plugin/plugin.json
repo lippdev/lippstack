@@ -1,0 +1,9 @@
+{
+  "name": "game-skills",
+  "version": "0.1.0",
+  "description": "Design game controls, cameras, audio, levels and AI. Profile frame times and prepare Unreal builds.",
+  "author": {
+    "name": "lippstack"
+  },
+  "license": "Apache-2.0"
+}

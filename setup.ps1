@@ -19,9 +19,10 @@ $lippPlugins = @(
     "guardrails@lippstack",
     "design-skills@lippstack",
     "po-skills@lippstack",
+    "game-skills@lippstack",
     "eng-skills@lippstack"
 )
-$codexPlugins = @("design-skills@lippstack", "po-skills@lippstack", "eng-skills@lippstack")
+$codexPlugins = @("design-skills@lippstack", "po-skills@lippstack", "game-skills@lippstack", "eng-skills@lippstack")
 
 # Selected PM skills from Dean Peters' marketplace (CC BY-NC-SA 4.0).
 $pmSkills = @(
