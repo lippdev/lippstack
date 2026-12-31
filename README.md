@@ -2,12 +2,13 @@
 
 [![CI](https://github.com/lippdev/lippstack/actions/workflows/ci.yml/badge.svg)](https://github.com/lippdev/lippstack/actions/workflows/ci.yml)
 
-A set of skills for building and testing interfaces in Codex and Claude Code. Start with an interaction, test it with awkward data, then review the change before shipping.
+Skills for interface design, engineering, game development and product work in Codex and Claude Code.
 
 | Pack | When to reach for it |
 | --- | --- |
 | [Design](plugins/design-skills) · 11 skills | Prototype UI, build motion and gestures, test layout and check frame drops. |
 | [Engineering](plugins/eng-skills) · 3 skills | Trace a bug, verify behavior or prepare a pull request. |
+| [Game development](plugins/game-skills) · 14 skills | Tune controls and cameras, profile a scene, design levels or package an Unreal build. |
 | [Product](plugins/po-skills) · 5 skills | Compare product decisions, plan a feature or prepare backlog and release documents. |
 
 ## Start with Codex
@@ -26,7 +27,7 @@ On Windows, run this from the clone in PowerShell.
 .\setup.ps1 -Codex
 ```
 
-Both commands install the three local packs. Start a new session and try
+Both commands install the four local packs. Start a new session and try
 `$design-skills:break-ui Test the profile card with a long name and no photo.`
 
 For a smaller install, choose individual packs instead.
@@ -35,9 +36,16 @@ For a smaller install, choose individual packs instead.
 codex plugin marketplace add .
 codex plugin add design-skills@lippstack
 codex plugin add eng-skills@lippstack
+codex plugin add game-skills@lippstack
 ```
 
 Run `codex plugin list --marketplace lippstack` to check the installation. Native plugins use names such as `$design-skills:animate`. Skills installed through `npx skills` use the short name, such as `$animate`. Pick one installation method per agent to avoid duplicates.
+
+## Game development
+
+For a delayed action, try `$game-skills:input-systems Trace a quick tap from input to the first visible frame.` For a stutter, try `$game-skills:performance-optimization Compare frame times in the same scene with one and six characters.`
+
+The [game pack](plugins/game-skills) includes ten general game skills and four Unreal Engine skills from [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills). Each skill includes its Apache 2.0 license and attribution.
 
 ## A UI workflow
 
@@ -63,7 +71,7 @@ Request `prototype`, `review-animations`, `unslop-ui` and `ship` explicitly. For
 
 Run `./setup.sh` on macOS or Linux, or `.\setup.ps1` in Windows PowerShell. Reload plugins with `/reload-plugins` or restart Claude. Try `/design-skills:break-ui` followed by a component name.
 
-The full installer includes the three packs, the five mods below, [Humanizer](https://github.com/blader/humanizer) and the [PM collection](#product-work). It also installs `hookify`, `claude-md-management`, `session-report` and `playwright` from [Anthropic](https://github.com/anthropics/claude-plugins-official), and enables the built-in `cc-plugin-you-should-know`.
+The full installer includes the four packs, the five mods below, [Humanizer](https://github.com/blader/humanizer) and the [PM collection](#product-work). It also installs `hookify`, `claude-md-management`, `session-report` and `playwright` from [Anthropic](https://github.com/anthropics/claude-plugins-official), and enables the built-in `cc-plugin-you-should-know`.
 
 | Claude Code mod | What it adds |
 | --- | --- |
@@ -81,6 +89,7 @@ Register the marketplace once. Run only the install lines you want.
 claude plugin marketplace add .
 claude plugin install design-skills@lippstack
 claude plugin install eng-skills@lippstack
+claude plugin install game-skills@lippstack
 claude plugin install po-skills@lippstack
 claude plugin install guardrails@lippstack
 claude plugin install done-ping@lippstack
@@ -94,7 +103,7 @@ claude plugin install humanizer@lippstack
 
 ## Other agents
 
-Use Node.js and the skills CLI to install the 19 local skills into a project. Replace the agent IDs as needed.
+Use Node.js and the skills CLI to install the 33 local skills into a project. Replace the agent IDs as needed.
 
 ```bash
 npx -y skills add . -a gemini-cli -a cursor --skill '*' -y

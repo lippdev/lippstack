@@ -29,6 +29,18 @@
       "category": "Productivity"
     },
     {
+      "name": "game-skills",
+      "source": {
+        "source": "local",
+        "path": "./plugins/game-skills"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    },
+    {
       "name": "eng-skills",
       "source": {
         "source": "local",

@@ -109,7 +109,7 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: .\setup.ps1 -Agents codex
-      - name: Verify enabled Claude plugins and the three skill packs
+      - name: Verify enabled Claude plugins and all skill packs
         shell: bash
         run: |
           claude plugin list --json > "$RUNNER_TEMP/claude-installed.json"
