@@ -102,6 +102,14 @@ npx -y skills add . -a gemini-cli -a cursor --skill '*' -y
 
 For a global install with Humanizer and the 12 PM skills, run `./setup.sh --agents gemini-cli,cursor` or `.\setup.ps1 -Agents gemini-cli,cursor`. This also runs the Claude installer when the Claude CLI is available. The mods run only in Claude Code.
 
+## T3 Code desktop (optional)
+
+[Install Lipp Code and set up your first group](integrations/t3-code/README.md). Pick a main conversation for each group, assign existing chats to roles and review pending decisions in a local portfolio.
+
+[![Portfolio with a fictional product linked to a T3 Code group](integrations/t3-code/images/portfolio.png)](integrations/t3-code/README.md)
+
+This unofficial frontend for macOS and Windows runs with T3 Code’s permissions. The skill installers leave it untouched. Review the [PolyForm Noncommercial terms](integrations/t3-code/LICENSE) before use.
+
 ## Product work
 
 Use `brainstorming` when the product decision is open and `writing-plans` when you need a testable plan for an agreed design. For backlog or release work, choose by destination in the [product guide](plugins/po-skills). It includes Jira, Confluence and Portuguese acceptance criteria for Notion. Drafting a document does not publish it.
