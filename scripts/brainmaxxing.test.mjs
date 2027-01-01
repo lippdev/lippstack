@@ -13,13 +13,14 @@ const topic = 'decisions/filter-history'
 const note = '# Filtros\n\n- Voltar mantém a seleção.\n'
 
 function fixture(t) {
-  const dir = realpathSync(mkdtempSync(join(tmpdir(), 'brain test ')))
+  // Windows TEMP may use an 8.3 alias. Match the vault's native path resolution.
+  const dir = realpathSync.native(mkdtempSync(join(tmpdir(), 'brain test ')))
   t.after(() => rmSync(dir, { recursive: true, force: true }))
   const home = join(dir, 'home')
   const project = join(dir, 'catálogo local')
   mkdirSync(home)
   mkdirSync(join(project, '.git'), { recursive: true })
-  const env = { ...process.env, HOME: home, USERPROFILE: home }
+  const env = { HOME: home, USERPROFILE: home }
   function run(args, input, cwd = project) {
     const result = spawnSync(process.execPath, [script, ...args], { cwd, env, input, encoding: 'utf8' })
     assert.ifError(result.error)
@@ -31,7 +32,8 @@ function fixture(t) {
     return result.stdout
   }
   const vault = ok(['path']).trim()
-  assert.ok(vault.startsWith(join(home, '.lippstack', 'brainmaxxing')))
+  assert.ok(dirname(vault) === join(home, '.lippstack', 'brainmaxxing'),
+    'The vault must be directly under the disposable home’s Brainmaxxing directory')
   return { home, project, env, run, ok, vault, file: join(vault, topic + '.md') }
 }
 
