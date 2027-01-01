@@ -61,7 +61,7 @@
       "name": "eng-skills",
       "source": "./plugins/eng-skills",
       "description": "Investigate bugs and test behavior. Request Brainmaxxing for local project memory or ship to prepare a pull request.",
-      "version": "0.3.0",
+      "version": "0.4.0",
       "category": "skills"
     },
     {

@@ -43,7 +43,7 @@ $eng-skills:brainmaxxing brain Save the decision that Back restores filters so p
 $eng-skills:brainmaxxing review Check the navigation diff against our saved filter decision.
 ```
 
-In Claude Code, use `/eng-skills:brainmaxxing`. The skill runs only when requested. Its Markdown notes live outside the checkout. It does not scan chat history or sync with Lipp Code.
+In Claude Code, use `/eng-skills:brainmaxxing`. The skill runs only when requested. Its Markdown notes live outside the checkout. It does not scan chat history. [Captain memory](integrations/t3-code/README.md#optional-captain-memory) uses a separate vault and starts off.
 
 ## Lipp Code for T3 Code
 
@@ -80,6 +80,12 @@ In **Equipe**, connect **Engenharia** to the implementation chat and **QA indepe
 For Atlas, add “Should refresh also restore filters?” under **Decisões**. Open **Precisa de você** to review it. Record the answer, then open **Comandos → Resumir o grupo** from the captain panel. Check the destination and draft before you copy, paste and send it. The agent needs the relevant T3 tools to act.
 
 Use **Em atividade** to see running work. Add a milestone under **Entregas** and update its stage manually. The portfolio, assignments and decisions stay on this device. Drafts can include profile notes and identifiers. Review them before sharing.
+
+### 4. Give a captain optional project memory
+
+Open **Memória** on the captain. Choose whether to recall decisions before a task, check constraints while planning, suggest lessons after corrections or reflect after a delivery. Review and send the activation to the main chat. Each environment, group, product and checkout gets its own vault.
+
+For Atlas, mark the filter fix complete. Choose **Refletir sobre entrega** to draft one lesson. To record an approved decision, open **Decisões → Preparar registro na memória** and write a version safe to keep. Saving requires your consent. [See setup, privacy and revocation](integrations/t3-code/README.md#optional-captain-memory).
 
 [Install, update or restore the original frontend](integrations/t3-code/README.md). The skill installers leave Lipp Code untouched. A custom frontend runs with T3 Code’s permissions. Review the [PolyForm Noncommercial terms](integrations/t3-code/LICENSE) before use.
 

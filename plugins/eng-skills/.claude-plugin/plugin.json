@@ -1,6 +1,6 @@
 {
   "name": "eng-skills",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Investigate bugs and test behavior. Request Brainmaxxing for local project memory or ship to prepare a pull request.",
   "author": {
     "name": "lippstack"

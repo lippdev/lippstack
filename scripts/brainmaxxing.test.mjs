@@ -1,7 +1,8 @@
 // Run the real CLI in disposable projects and homes, never against an agent's notes.
 import assert from 'node:assert/strict'
 import { spawn, spawnSync } from 'node:child_process'
-import { existsSync, linkSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync,
+import { createHash } from 'node:crypto'
+import { chmodSync, existsSync, linkSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync,
   renameSync, rmSync, statSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
@@ -180,4 +181,191 @@ test('a manually added credential is refused without exposing the note', t => {
   assert.equal(result.status, 1)
   assert.equal(result.stdout, '')
   assert.doesNotMatch(result.stderr, /synthetic-example/)
+})
+
+const hash = values => createHash('sha256').update(JSON.stringify(values)).digest('hex')
+function route({ environmentId = 'demo-device', groupId = 'demo-group', threadId = 'demo:chat:one',
+  product = hash(['lipp-product-v1', 'demo-product']) } = {}) {
+  const binding = hash(['lipp-captain-v1', product, environmentId, groupId, threadId])
+  return { environmentId, groupId, threadId, product, binding }
+}
+const scope = route()
+const enable = { consent: 'enable', autoDecisions: false }
+const save = { consent: 'save', text: note }
+const request = (data = {}, identity = scope) => JSON.stringify({ ...identity, ...data })
+
+test('captain memory needs an exact active binding and explicit consent, including on first use', t => {
+  const { run, home } = fixture(t)
+  for (const [args, input] of [
+    [['list'], request()], [['read', topic], request()], [['path'], request()],
+    [['save', topic], request(save)], [['enable'], request()], [['enable'], request({ consent: 'enable' })],
+    [['enable'], request({ ...enable, autoDecisions: 'true' })], [['enable'], request({ ...enable, groupId: 'other' })],
+    [['enable'], request({ ...enable, environmentId: 'other' })], [['enable'], request({ ...enable, threadId: 'other' })],
+    [['enable'], request({ ...enable, product: hash(['other']) })], [['enable'], request({ ...enable, binding: '' })],
+    [['enable'], request({ ...enable, extra: 'other' })], [['enable'], 'malformed-private-json'],
+    [['enable'], request(enable, route({ threadId: '../outside' }))], [['enable'], request(enable, route({ groupId: '' }))],
+    [['disable'], request({ consent: 'disable' })], [['enable', topic], request(enable)],
+  ]) {
+    const result = run(['captain', ...args], input)
+    assert.equal(result.status, 1)
+    assert.equal(result.stdout, '')
+    assert.doesNotMatch(result.stderr, /malformed-private|demo-|demo:chat|[a-f0-9]{64}/)
+  }
+  assert.equal(run(['save', topic], request(save)).status, 1)
+  assert.deepEqual(readdirSync(home), [])
+})
+
+test('captain notes are separate across checkouts, environments, groups, products and standalone mode', t => {
+  const { ok, run, home, project } = fixture(t)
+  ok(['save', topic], '# Standalone')
+  ok(['captain', 'enable'], request(enable))
+  assert.equal(ok(['captain', 'list'], request()), '')
+  assert.equal(ok(['captain', 'save', topic], request(save)), 'Saved\n')
+  assert.match(ok(['read', topic]), /Standalone/)
+  const other = join(home, 'other')
+  mkdirSync(join(other, '.git'), { recursive: true })
+  for (const [identity, cwd] of [
+    [route({ groupId: 'second-group' }), project], [route({ environmentId: 'second-device' }), project],
+    [route({ product: hash(['second-product']) }), project], [scope, other],
+  ]) {
+    assert.equal(run(['captain', 'read', topic], request({}, identity), cwd).status, 1)
+    ok(['captain', 'enable'], request(enable, identity), cwd)
+    assert.equal(ok(['captain', 'list'], request({}, identity), cwd), '')
+    assert.equal(run(['captain', 'read', topic], request({}, identity), cwd).status, 1)
+    assert.ok(ok(['captain', 'read', topic], request()).endsWith(note))
+  }
+  const sub = join(project, 'nested')
+  mkdirSync(sub)
+  assert.equal(ok(['captain', 'list'], request(), sub), '- [[' + topic + ']]\n')
+  assert.deepEqual(readdirSync(project).sort(), ['.git', 'nested'])
+})
+
+test('replacement requires fresh consent, retires the old captain and keeps only the same scoped notes', t => {
+  const { ok, run, home, vault } = fixture(t)
+  const next = route({ threadId: 'demo:chat:two' })
+  ok(['captain', 'enable'], request(enable))
+  ok(['captain', 'save', topic], request(save))
+  assert.equal(run(['captain', 'list'], request({}, next)).status, 1)
+  ok(['captain', 'enable'], request(enable, next))
+  for (const [args, input] of [[['list'], {}], [['read', topic], {}], [['save', topic], save],
+    [['disable'], { consent: 'disable' }]]) {
+    const result = run(['captain', ...args], request(input))
+    assert.equal(result.status, 1)
+    assert.equal(result.stdout, '')
+  }
+  assert.ok(ok(['captain', 'read', topic], request({}, next)).endsWith(note))
+  assert.equal(run(['captain', 'disable'], request({}, next)).status, 1)
+  ok(['captain', 'disable'], request({ consent: 'disable' }, next))
+  assert.equal(run(['captain', 'read', topic], request({}, next)).status, 1)
+  assert.equal(ok(['list']), '')
+  ok(['captain', 'enable'], request(enable))
+  assert.ok(ok(['captain', 'read', topic], request()).endsWith(note))
+  const base = dirname(vault)
+  const [dir] = readdirSync(base)
+  assert.match(dir, /^[0-9a-f]{64}$/)
+  assert.notEqual(join(base, dir), vault)
+  const entries = readdirSync(join(base, dir), { recursive: true }).sort()
+  assert.deepEqual(entries, ['.captain', 'decisions', join('decisions', 'filter-history.md')])
+  const marker = readFileSync(join(base, dir, '.captain'), 'utf8')
+  assert.match(marker, /^[a-f0-9]{64}\n$/)
+  assert.equal(readFileSync(join(base, dir, topic + '.md'), 'utf8'), note)
+  for (const id of Object.values(scope)) assert.ok(!marker.includes(id))
+  assert.deepEqual(readdirSync(home), ['.lippstack'])
+})
+
+test('drafts and portfolio approval alone cannot write, auto decisions require a separate grant', t => {
+  const { ok, run } = fixture(t)
+  const decision = { text: note, consent: 'approved-decision' }
+  ok(['captain', 'enable'], request(enable))
+  for (const data of [{ text: note }, { text: note, consent: 'accepted' }, { ...save, state: 'pending' }, decision]) {
+    assert.equal(run(['captain', 'save', topic], request(data)).status, 1)
+  }
+  assert.equal(ok(['captain', 'list'], request()), '')
+  ok(['captain', 'enable'], request({ ...enable, autoDecisions: true }))
+  assert.equal(run(['captain', 'save', 'principles/test'], request(decision)).status, 1)
+  assert.equal(ok(['captain', 'save', topic], request(decision)), 'Saved\n')
+  assert.equal(ok(['captain', 'save', topic], request(decision)), 'Unchanged\n')
+  const revision = ok(['captain', 'read', topic], request()).split('\n')[0].split(' ')[1]
+  assert.equal(run(['captain', 'save', topic, revision], request({ ...decision, text: 'Changed' })).status, 1)
+  ok(['captain', 'enable'], request(enable))
+  assert.equal(run(['captain', 'save', topic], request(decision)).status, 1)
+  assert.equal(ok(['captain', 'save', topic, revision], request({ ...save, text: 'Changed' })), 'Saved\n')
+  assert.equal(run(['captain', 'save', topic, revision], request(save)).status, 1)
+  assert.match(ok(['captain', 'read', topic], request()), /Changed/)
+})
+
+test('captain storage rejects identifying input, linked files, exposed notes and pending writes', t => {
+  const { ok, run, vault } = fixture(t)
+  ok(['captain', 'enable'], request(enable))
+  const base = dirname(vault)
+  const dir = join(base, readdirSync(base)[0])
+  for (const value of [...Object.values(scope), 'me@example.invalid', 'https://example.invalid/private', '/home/example/project',
+    'C:\\Users\\Example\\project', 'password=example', 'threadId: something', 'a'.repeat(4097), 'access_token=sample',
+    'clientSecret=sample', 'Authorization: Basic sample', '123-456-789-101', 'code\u202eremoved']) {
+    const result = run(['captain', 'save', topic], request({ ...save, text: 'Note ' + value }))
+    assert.equal(result.status, 1)
+    assert.equal(result.stdout, '')
+    assert.ok(!result.stderr.includes(value))
+  }
+  assert.equal(run(['captain', 'save', 'decisions/demo-group'], request(save)).status, 1)
+  assert.equal(run(['captain', 'save', 'decisions/sk-' + 'x'.repeat(20)], request(save)).status, 1)
+  assert.deepEqual(readdirSync(dir), ['.captain'])
+  writeFileSync(join(dir, '.captain.lock'), '')
+  assert.equal(run(['captain', 'save', topic], request(save)).status, 1)
+  assert.equal(run(['captain', 'disable'], request({ consent: 'disable' })).status, 1)
+  unlinkSync(join(dir, '.captain.lock'))
+  ok(['captain', 'save', topic], request(save))
+  const file = join(dir, topic + '.md')
+  writeFileSync(file, 'Unexpected me@example.invalid')
+  assert.equal(run(['captain', 'read', topic], request()).stdout, '')
+  assert.equal(run(['captain', 'read', topic], request()).status, 1)
+  linkSync(file, join(dir, 'other.md'))
+  assert.equal(ok(['captain', 'list'], request()), '')
+  assert.equal(run(['captain', 'save', topic], request(save)).status, 1)
+  assert.equal(readFileSync(file, 'utf8'), 'Unexpected me@example.invalid')
+  if (process.platform !== 'win32') {
+    assert.equal(statSync(dir).mode & 0o777, 0o700)
+    assert.equal(statSync(file).mode & 0o777, 0o600)
+    assert.equal(statSync(join(dir, '.captain')).mode & 0o777, 0o600)
+  }
+})
+
+test('private grants and notes cannot be redirected or exposed by permissive modes', t => {
+  const { ok, run, home, vault } = fixture(t)
+  ok(['captain', 'enable'], request(enable))
+  ok(['captain', 'save', topic], request(save))
+  const dir = join(dirname(vault), readdirSync(dirname(vault))[0])
+  const file = join(dir, topic + '.md')
+  const grant = join(dir, '.captain')
+  const assertDenied = () => {
+    const result = run(['captain', 'read', topic], request())
+    assert.equal(result.status, 1)
+    assert.equal(result.stdout, '')
+    assert.equal(run(['captain', 'save', topic], request(save)).status, 1)
+  }
+  const other = join(home, 'unrelated')
+  linkSync(grant, other)
+  assertDenied()
+  assert.equal(run(['captain', 'disable'], request({ consent: 'disable' })).status, 1)
+  unlinkSync(other)
+  if (process.platform !== 'win32') {
+    for (const path of [dir, dirname(file), file, grant]) {
+      const mode = statSync(path).mode & 0o777
+      chmodSync(path, mode | 0o040)
+      assertDenied()
+      chmodSync(path, mode)
+    }
+  }
+  assert.ok(ok(['captain', 'read', topic], request()).endsWith(note))
+  renameSync(dirname(file), other)
+  symlinkSync(other, dirname(file), 'junction')
+  assertDenied()
+  assert.equal(readFileSync(join(other, 'filter-history.md'), 'utf8'), note)
+})
+
+test('standalone code notes can still describe a binding without a routing pair', t => {
+  const { ok } = fixture(t)
+  const text = '{"binding":"keyboard"}\n'
+  assert.equal(ok(['save', 'codebase/shortcuts'], text), 'Saved\n')
+  assert.ok(ok(['read', 'codebase/shortcuts']).endsWith(text))
 })
