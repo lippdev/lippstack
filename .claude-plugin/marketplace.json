@@ -60,8 +60,8 @@
     {
       "name": "eng-skills",
       "source": "./plugins/eng-skills",
-      "description": "Investigate bugs, test behavior and prepare a pull request when explicitly asked to ship.",
-      "version": "0.2.2",
+      "description": "Investigate bugs and test behavior. Request Brainmaxxing for local project memory or ship to prepare a pull request.",
+      "version": "0.3.0",
       "category": "skills"
     },
     {
