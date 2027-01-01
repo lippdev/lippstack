@@ -50,7 +50,34 @@ The workspace filter limits the captain view. Search and the original view remai
 
 Click the count on a captain’s portrait. Open **Comandos → Resumir o grupo**. Inspect **Revisar mensagem**, then use **Copiar e abrir chat**. Paste and send only after you review the destination and text. The agent needs access to the relevant T3 tools. Lippstack skills are optional suggestions. Manage skills directly with your captain. The frontend does not install or sync plugins, create a team or start scheduled work automatically.
 
-Product memory and approved decisions require the include option. Drafts can include group and chat identifiers, the captain’s mission and profile notes. Copying a draft puts it on the clipboard. Keep secrets out of these fields. Check the full message before sharing it. A command to create a routine can schedule work after you send it. Putting a product on standby does not cancel an existing routine. Manage those separately in T3 Code.
+For regular commands, product memory and approved decisions require the include option. Drafts can include group and chat identifiers, the captain’s mission and profile notes. Copying a draft puts it on the clipboard. Keep secrets out of these fields. Check the full message before sharing it. A command to create a routine can schedule work after you send it. Putting a product on standby does not cancel an existing routine. Manage those separately in T3 Code.
+
+## Optional captain memory
+
+Use this when you want a captain to remember decisions between tasks. It starts off for every captain. The portfolio’s **Memória** tab edits product context on this device. The captain’s **Memória** tab prepares a [Brainmaxxing](../../plugins/eng-skills/README.md#optional-captain-memory) request for the agent.
+
+<p align="center"><img src="images/memory.png" width="350" alt="Atlas captain memory preferences before activation, with the decision saving shortcut off"></p>
+
+1. Install or update **eng-skills** to **0.4.0** or later on the agent’s machine. A current portable copy of Brainmaxxing also works. The agent needs Node.js, access to its own home directory and the T3 tools to verify the current chat. Use a trusted project checkout.
+2. Link an active product to its group. Click the captain’s count, then **Memória**. Check the product and main chat. Choose **Codex**, **Claude Code** or **Instalação portátil**. A captain inferred from a pin becomes a local choice when you save.
+3. Select the behaviors you want. Click **Ativar aqui e revisar**. Read the message, choose **Copiar e abrir chat**, then paste and send it in the main conversation. Wait for the agent to confirm activation. This only records the chat grant. It reads no notes.
+4. Start a task as usual. With recall enabled, the captain checks relevant decisions. During planning it can flag a conflicting constraint. After a correction or completed task it can suggest a short lesson. These instructions apply while the request remains in the conversation context. There is no background service. Use **Ativar ou atualizar no chat** again after a context reset or preference change.
+
+### Try a decision and a delivery
+
+- In **Decisões**, approve and save a decision. Choose **Preparar registro na memória**. Type a short redacted version, such as “Back restores filters. Clear removes them.” The original title, details and other decisions stay out of this message. Leave the box unchecked for a draft. To authorize this exact note, check the box, review, copy and send. Editing the text resets consent.
+- To use the optional chat shortcut, enable the last preference and send the updated activation. Reply **Aprovo para a memória** to one reviewed decision draft. This authorizes only that decision. The shortcut starts off. Approving an item in the portfolio never writes a note.
+- With reflections enabled, mark a linked delivery **Concluída**. Choose **Refletir sobre entrega** or use the shortcut in **Concluídas**. The request uses the current chat. If needed, add a redacted excerpt. The frontend leaves out delivery titles, acceptance criteria and other conversations. A reflection stays in draft.
+
+### Privacy and revocation
+
+The agent checks the current chat, group, environment and checkout before access. The frontend uses two derived routing values in memory messages. Keep those values private. It appends no profile notes, product context or chat history. Copying puts the message and any text you entered on your clipboard. Sending puts them in the chat. Notes the agent reads enter its model context. Automated checks can miss sensitive details.
+
+The agent stores unencrypted Markdown outside the repository. The [helper](../../plugins/eng-skills/skills/brainmaxxing/references/captains.md) separates the checkout, T3 environment, group and product from each other and from standalone Brainmaxxing notes. These checks depend on the agent supplying verified metadata. Other programs running under the same operating system account can read local files. The frontend never synchronizes notes, roles or permissions.
+
+**To stop**, choose **Desligar aqui**, review the revocation and send it in the same chat and checkout. Wait for confirmation. **Revogar acesso no chat** lets you reopen that request. Turning off the panel alone cannot revoke a grant on the agent’s machine. Revocation retains notes and cannot remove text already shared with the model.
+
+Revoke before unlinking, pausing, switching workspaces or changing environments. A new captain needs a fresh activation. In the same environment, group, product and checkout, it takes over the existing notes and replaces the old chat grant. A different scope starts separately. If verification fails, check the group, current chat, skill version and checkout. Never fall back to the standalone vault.
 
 ## Update, troubleshoot or restore
 
