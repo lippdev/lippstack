@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/lippdev/lippstack/actions/workflows/ci.yml/badge.svg)](https://github.com/lippdev/lippstack/actions/workflows/ci.yml)
 
-Lippstack brings 33 skills for product, design, engineering and game development to Codex and Claude Code. Use one skill for a specific task or combine them to take a project from a user report to a tested change and release notes.
+Lippstack brings 34 skills for product, design, engineering and game development to Codex and Claude Code. Use one skill for a specific task or combine them to take a project from a user report to a tested change and release notes.
 
 [Install for Codex](#start-with-codex) · [Claude Code](#claude-code) · [Other agents](#other-agents) · [Lipp Code for T3 Code](#lipp-code-for-t3-code)
 
@@ -13,6 +13,7 @@ Lippstack brings 33 skills for product, design, engineering and game development
 | Work | Start with | What you can deliver |
 | --- | --- | --- |
 | [Software factory](#the-software-factory) | A feature request or a reproducible bug | A scoped change, regression tests and a reviewable PR |
+| [Project memory](#project-memory) | A correction or a design decision | A local Markdown note you can recall and check in a later session |
 | [Open source](#open-source-maintenance) | Issues, contributor reports and failing checks | A triage list, a minimal reproduction and a proposed fix |
 | [Product and research](#product-work) | Feedback or a decision with several options | A comparison, a small experiment and an agreed plan |
 | [Documentation](#documentation-and-release-notes) | Requirements, a code change or a sprint export | Acceptance criteria, a tested guide and release notes for two audiences |
@@ -31,7 +32,18 @@ Imagine **Atlas**, a fictional open-source catalog. Someone reports that opening
 | Verify | Ask `qa` to repeat the original steps and check keyboard navigation, empty results and Clear. | A regression test and a list of checks that still need a device or browser. |
 | Release | Review the diff and explicitly request `ship` when ready to open a PR. Draft release notes from the merged work. | A PR with test evidence and a short explanation of what changed for users. |
 
-You can run these steps in one conversation. For separate roles, the optional desktop integration below keeps the main conversation, decisions and deliveries together.
+You can run these steps in one conversation. For separate roles, [Lipp Code](#lipp-code-for-t3-code) keeps the main conversation, decisions and deliveries together.
+
+## Project memory
+
+After fixing Atlas, you might want the next reviewer to remember why Back and Clear behave differently. Ask [Brainmaxxing](plugins/eng-skills/README.md#brainmaxxing) to save that rule. In a later session, ask it to check a change against the decision.
+
+```text
+$eng-skills:brainmaxxing brain Save the decision that Back restores filters so people can keep browsing. Only Clear resets them.
+$eng-skills:brainmaxxing review Check the navigation diff against our saved filter decision.
+```
+
+In Claude Code, use `/eng-skills:brainmaxxing`. The skill runs only when requested. Its Markdown notes live outside the checkout. It does not scan chat history or sync with Lipp Code.
 
 ## Lipp Code for T3 Code
 
@@ -133,7 +145,7 @@ The [game pack](plugins/game-skills) includes ten general game skills and four U
 | Pack | When to reach for it |
 | --- | --- |
 | [Design](plugins/design-skills) · 11 skills | Prototype UI, build motion and gestures, test layout and check frame drops. |
-| [Engineering](plugins/eng-skills) · 3 skills | Trace a bug, verify behavior or prepare a pull request. |
+| [Engineering](plugins/eng-skills) · 4 skills | Trace a bug, verify behavior, recall project decisions or prepare a pull request. |
 | [Game development](plugins/game-skills) · 14 skills | Tune controls and cameras, profile a scene, design levels or package an Unreal build. |
 | [Product](plugins/po-skills) · 5 skills | Compare product decisions, plan a feature or prepare backlog and release documents. |
 
@@ -204,7 +216,7 @@ claude plugin install humanizer@lippstack
 
 ## Other agents
 
-Use Node.js and the skills CLI to install the 33 local skills into a project. Replace the agent IDs as needed.
+Use Node.js and the skills CLI to install the 34 local skills into a project. Replace the agent IDs as needed.
 
 ```bash
 npx -y skills add . -a gemini-cli -a cursor --skill '*' -y

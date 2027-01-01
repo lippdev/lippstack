@@ -131,6 +131,8 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
+      - name: Test local Brainmaxxing storage in disposable homes
+        run: node --test scripts/brainmaxxing.test.mjs
       - run: npm install -g @openai/codex
       - shell: bash
         run: |
